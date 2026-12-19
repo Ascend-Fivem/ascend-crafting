@@ -166,6 +166,7 @@ local function PickupBench(benchType)
     local propHash = Config[benchType].object
     local entity = GetClosestObjectOfType(GetEntityCoords(playerPed), 3.0, propHash, false, false, false)
     if DoesEntityExist(entity) then
+        exports.ox_target:removeLocalEntity(entity)
         DeleteEntity(entity)
         TriggerServerEvent('ascend-crafting:server:addCraftingTable', benchType)
         Ascend.Functions.Notify(string.format(Lang:t('notifications.pickupBench')), 'success')
@@ -184,24 +185,24 @@ RegisterNetEvent('ascend-crafting:client:useCraftingTable', function(benchType)
     SetEntityHeading(workbench, itemHeading)
     PlaceObjectOnGroundProperly(workbench)
     TriggerServerEvent('ascend-crafting:server:removeCraftingTable', benchType)
-    exports['ascend-target']:AddTargetEntity(workbench, {
-        options = {
-            {
-                icon = 'fas fa-tools',
-                label = string.format(Lang:t('menus.header')),
-                action = function()
-                    OpenCraftingMenu(benchType)
-                end
-            },
-            {
-                event = 'crafting:pickupWorkbench',
-                icon = 'fas fa-hand-rock',
-                label = string.format(Lang:t('menus.pickupworkBench')),
-                action = function()
-                    PickupBench(benchType)
-                end,
-            }
+    exports.ox_target:addLocalEntity(workbench, {
+        {
+            name = 'ascend-crafting:open',
+            icon = 'fas fa-tools',
+            label = Lang:t('menus.header'),
+            distance = 2.5,
+            onSelect = function()
+                OpenCraftingMenu(benchType)
+            end
         },
-        distance = 2.5
+        {
+            name = 'ascend-crafting:pickup',
+            icon = 'fas fa-hand-rock',
+            label = Lang:t('menus.pickupworkBench'),
+            distance = 2.5,
+            onSelect = function()
+                PickupBench(benchType)
+            end
+        }
     })
 end)
